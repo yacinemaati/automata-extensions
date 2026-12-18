@@ -9,6 +9,7 @@ required by §4.2 (DFA → GNFA → regex with automata-lib).
 
 from __future__ import annotations
 
+from itertools import permutations
 from typing import Any, Dict, Hashable, List, Optional, Tuple
 
 from automata.fa.gnfa import GNFA
@@ -183,26 +184,69 @@ class ConversionsMixin:
         """
         return "\n".join(self._elimination(order)[1])
 
-    def best_regex(self) -> str:
+    def _candidate_orders(self, exhaustive_up_to: int = 6) -> List[List[State]]:
         """
-        Shortest expression found by trying state elimination with several
-        orders (sorted, reverse, by increasing number of incident
-        transitions) and the Arden method.
-
-        Complexity
-        ----------
-        A few runs of the O(|Q|³) algorithms.
+        Elimination orders to try: every permutation for small automata,
+        otherwise sorted, reversed and by increasing degree.
         """
         inner = sorted_states(self.states)
+        if len(inner) <= exhaustive_up_to:
+            return [list(p) for p in permutations(inner)]
         degree = {q: 0 for q in inner}
         for p, q, _ in self.iter_transitions():
             degree[p] += 1
             degree[q] += 1
-        orders = [inner, inner[::-1], sorted(inner, key=lambda q: degree[q])]
-        candidates = [self._elimination(order)[0] for order in orders]
-        candidates.append(self._arden_regex())
-        best = min(candidates, key=lambda r: (len(str(r)), str(r)))
-        return str(best)
+        return [inner, inner[::-1], sorted(inner, key=lambda q: degree[q])]
+
+    @staticmethod
+    def _shortest(candidates: List[Regex]) -> str:
+        return str(min((r.simplify() for r in candidates),
+                       key=lambda r: (len(str(r)), str(r))))
+
+    def to_regex_optimum(self) -> str:
+        """
+        Like :meth:`to_regex_elimination`, but tries several elimination
+        orders (all of them up to 6 states) and keeps the shortest
+        simplified expression. No guarantee of global minimality (finding
+        a shortest regular expression is PSPACE-hard).
+
+        Complexity
+        ----------
+        O(k·|Q|³) for k orders (k = |Q|! for small automata).
+
+        Examples
+        --------
+        >>> from automata_extensions.fa import ExtendedDFA
+        >>> d = ExtendedDFA(states={'0', '1'}, input_symbols={'a', 'b'},
+        ...     transitions={'0': {'a': '1', 'b': '0'}, '1': {'a': '1', 'b': '0'}},
+        ...     initial_state='0', final_states={'1'})
+        >>> d.to_regex_optimum()
+        '(aa*b|b)*aa*'
+        """
+        return self._shortest([self._elimination(o)[0] for o in self._candidate_orders()])
+
+    def to_regex_arden_optimum(self) -> str:
+        """
+        Same principle as :meth:`to_regex_optimum` for the Arden method
+        (several orders of resolution of the equations).
+
+        Complexity
+        ----------
+        O(k·|Q|³) for k orders.
+        """
+        return self._shortest([self._arden_regex(o) for o in self._candidate_orders()])
+
+    def best_regex(self) -> str:
+        """
+        Shortest expression among :meth:`to_regex_optimum` and
+        :meth:`to_regex_arden_optimum`.
+
+        Complexity
+        ----------
+        See these two methods.
+        """
+        return min([self.to_regex_optimum(), self.to_regex_arden_optimum()],
+                   key=lambda r: (len(r), r))
 
     # ------------------------------------------------------------------ #
     # Item 54: system of equations + Arden

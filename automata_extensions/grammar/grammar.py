@@ -614,6 +614,35 @@ class ContextFreeGrammar(Grammar):
                         new.append(Production((a,), rhs))
         return self._with(new)
 
+    def simplify(self, epsilon: bool = False, unit: bool = False) -> "ContextFreeGrammar":
+        """
+        Equivalent, simpler grammar (the original is not modified). Always
+        removes the useless non-terminals (non-productive, then
+        inaccessible) and duplicate productions; optionally the
+        ε-productions (``epsilon=True``, ε kept only for the axiom) and the
+        unit productions (``unit=True``).
+
+        Complexity
+        ----------
+        Polynomial (see the individual transformations).
+
+        Examples
+        --------
+        >>> g = ContextFreeGrammar.from_string("S -> A | aS\\nA -> B | ε\\nB -> bB")
+        >>> print(g.simplify())
+        S → A | aS
+        A → ε
+        >>> print(g.simplify(epsilon=True, unit=True))
+        S0 → aS | a | ε
+        S → aS | a
+        """
+        g = self.remove_useless()
+        if epsilon:
+            g = g.remove_epsilon().remove_useless()
+        if unit:
+            g = g.remove_unit().remove_useless()
+        return g
+
     def to_cnf(self) -> "ContextFreeGrammar":
         """
         Chomsky normal form: every production is ``A → BC`` or ``A → a``

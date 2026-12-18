@@ -31,6 +31,7 @@ from .mixins import (
     TransformationMixin,
     TraversalMixin,
     VisualisationMixin,
+    WordsMixin,
 )
 
 
@@ -45,6 +46,7 @@ class ExtendedFA(
     ConversionsMixin,
     GrammaireMixin,
     AlgebraMixin,
+    WordsMixin,
     VisualisationMixin,
     AnimationMixin,
     TraversalMixin,

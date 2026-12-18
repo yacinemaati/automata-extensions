@@ -24,6 +24,7 @@ from .simulation import SimulationMixin
 from .transformation import TransformationMixin
 from .traversal import TraversalMixin
 from .visualisation import VisualisationMixin
+from .words import WordsMixin
 
 __all__ = [
     "AccessibilityMixin",
@@ -40,4 +41,5 @@ __all__ = [
     "TransformationMixin",
     "TraversalMixin",
     "VisualisationMixin",
+    "WordsMixin",
 ]
