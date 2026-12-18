@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "automata-extensions"
+version = "1.0.0"
+description = "Extension pedagogique d'automata-lib 9.2.0 : algorithmes sur les automates finis, expressions regulieres, grammaires et langages"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [{ name = "Yacine Maati" }]
+keywords = ["automata", "finite automata", "regular expressions", "grammars", "education"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Education",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = [
+    "automata-lib==9.2.0",
+    "graphviz>=0.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pycodestyle", "pyflakes"]
+notebooks = ["jupyter", "nbformat", "nbconvert"]
+
+[project.urls]
+"automata-lib (projet original)" = "https://github.com/caleb531/automata"
+
+[tool.setuptools.packages.find]
+include = ["automata_extensions*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "automata_extensions"]
+addopts = "--doctest-modules -p no:cacheprovider"
+doctest_optionflags = ["NORMALIZE_WHITESPACE"]

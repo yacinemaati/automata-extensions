@@ -217,7 +217,8 @@ class Grammar:
         --------
         >>> Grammar.from_string("S -> aS | b").chomsky_type()
         3
-        >>> Grammar.from_string("S -> aSBC | aBC\\nCB -> BC\\naB -> ab\\nbB -> bb\\nbC -> bc\\ncC -> cc").chomsky_type()
+        >>> csg = "S -> aSBC | aBC\\nCB -> BC\\naB -> ab\\nbB -> bb\\nbC -> bc\\ncC -> cc"
+        >>> Grammar.from_string(csg).chomsky_type()
         1
         """
         if self.is_regular():
@@ -1000,4 +1001,3 @@ class RegularGrammar(ContextFreeGrammar):
             initial_state=self.start,
             final_states={final},
         )
-

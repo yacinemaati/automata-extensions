@@ -1,0 +1,13 @@
+# Dependances d'execution
+automata-lib==9.2.0
+graphviz>=0.20
+
+# Tests et qualite du code
+pytest>=7
+pycodestyle
+pyflakes
+
+# Notebooks de demonstration (facultatif)
+jupyter
+nbformat
+nbconvert

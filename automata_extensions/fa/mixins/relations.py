@@ -46,7 +46,7 @@ class RelationsMixin:
         transitions lead to ``None`` (implicit sink).
         """
         left = self.determinize()
-        right = other.determinize() if hasattr(other, "determinize") else _extend(other)
+        right = other_as_extended(other).determinize()
         alphabet = sorted(set(left.input_symbols) | set(right.input_symbols))
         start = (left.initial_state, right.initial_state)
         table: Dict[Tuple, Dict[str, Tuple]] = {}
@@ -68,7 +68,8 @@ class RelationsMixin:
                     queue.append(target)
         return table, start, alphabet, left, right
 
-    def product(self, other: Any, operation: Rule = "intersection") -> Any:
+    def product(self, other: Any, operation: Rule = "intersection",
+                is_final: Optional[Callable[[State, State], bool]] = None) -> Any:
         """
         Cartesian product of two automata (item 23), built lazily: only the
         pairs of states accessible from the pair of initial states.
@@ -82,6 +83,9 @@ class RelationsMixin:
             ``'union'`` (at least one), ``'difference'`` (left final, right
             not), ``'symmetric_difference'``, or any function
             ``f(left_is_final, right_is_final) -> bool``.
+        is_final : callable, optional
+            ``is_final(p, q) -> bool`` on the *states* of the pair (``None``
+            for the implicit sink); overrides ``operation``.
 
         Returns
         -------
@@ -107,7 +111,10 @@ class RelationsMixin:
             raise ValueError(f"unknown operation {operation!r}; use one of {list(_RULES)}")
         table, start, alphabet, left, right = self._product_table(other)
         lf, rf = frozenset(left.final_states), frozenset(right.final_states)
-        finals = [pair for pair in table if rule(pair[0] in lf, pair[1] in rf)]
+        if is_final is not None:
+            finals = [pair for pair in table if is_final(pair[0], pair[1])]
+        else:
+            finals = [pair for pair in table if rule(pair[0] in lf, pair[1] in rf)]
         return self._new_dfa(table, alphabet, table, start, finals)
 
     # ------------------------------------------------------------------ #
@@ -288,19 +295,6 @@ class RelationsMixin:
         True
         """
         return self.find_isomorphism(other) is not None
-
-
-def _extend(automaton: Any) -> Any:
-    """Convert a plain automata-lib DFA/NFA into an extended one."""
-    from automata.fa.dfa import DFA
-
-    from ..dfa import ExtendedDFA
-    from ..nfa import ExtendedNFA
-
-    params = dict(automaton.input_parameters)
-    if isinstance(automaton, DFA):
-        return ExtendedDFA(**params)
-    return ExtendedNFA(**params).determinize()
 
 
 def other_as_extended(automaton: Any) -> Any:

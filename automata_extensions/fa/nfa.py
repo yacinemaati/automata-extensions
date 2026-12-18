@@ -63,3 +63,17 @@ class ExtendedNFA(ExtendedFA, NFA):
         if isinstance(grammar, str):
             grammar = Grammar.from_string(grammar)
         return grammar.to_nfa()
+
+    @classmethod
+    def from_grammar_string(cls, text: str) -> Any:
+        """
+        NFA of a grammar given as text (one rule per line, compact notation
+        ``S -> abS | b`` accepted).
+
+        Examples
+        --------
+        >>> a = ExtendedNFA.from_grammar_string("S -> abS | bcS | bbS | a | b")
+        >>> a.accepts("bcbba"), a.accepts("bcbbc")
+        (True, False)
+        """
+        return cls.from_grammar(text)

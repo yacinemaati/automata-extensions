@@ -67,10 +67,11 @@ def patch_cached_method() -> bool:
 
         @functools.wraps(method)
         def strongly_bound(*args: Any, **kwargs: Any) -> Any:
-            # ``instance`` is captured by this closure: it stays alive while
-            # ``strongly_bound`` is being executed.
-            _keep_alive = instance  # noqa: F841
             return method(*args, **kwargs)
+
+        # strong reference: ``instance`` stays alive as long as the bound
+        # method object returned to the caller (the original keeps a weak one)
+        strongly_bound.__self__ = instance  # type: ignore[attr-defined]
 
         if hasattr(method, "cache_clear"):
             strongly_bound.cache_clear = method.cache_clear  # type: ignore

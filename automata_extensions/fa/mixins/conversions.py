@@ -114,7 +114,8 @@ class ConversionsMixin:
             for p in sorted_states(R):
                 for q in sorted_states(R[p]):
                     if not isinstance(R[p][q], EmptySet):
-                        lines.append(f"  {state_label(p)} --[{R[p][q].pretty()}]--> {state_label(q)}")
+                        label = R[p][q].pretty()
+                        lines.append(f"  {state_label(p)} --[{label}]--> {state_label(q)}")
             return "\n".join(lines)
 
         steps = ["Normalised automaton:", show()]

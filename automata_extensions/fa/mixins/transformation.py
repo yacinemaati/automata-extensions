@@ -344,7 +344,8 @@ class TransformationMixin:
         Parameters
         ----------
         mapping : dict, optional
-            Explicit renaming (must be injective). If omitted, states are
+            Explicit renaming (must be injective; states absent from the
+            mapping keep their name). If omitted, states are
             renamed ``q0, q1, ...`` in BFS order from the initial state
             (unreachable states last) -- handy after a determinisation
             whose states are frozensets.
@@ -367,9 +368,10 @@ class TransformationMixin:
             order = self.bfs()
             order += [q for q in sorted_states(self.states) if q not in set(order)]
             mapping = {q: f"{prefix}{i}" for i, q in enumerate(order)}
-        mapping = dict(mapping)
-        if set(mapping) != set(self.states):
-            raise ValueError("the mapping must rename every state")
+        unknown = set(mapping) - set(self.states)
+        if unknown:
+            raise ValueError(f"unknown states in the mapping: {sorted(map(str, unknown))}")
+        mapping = {q: mapping.get(q, q) for q in self.states}  # others keep their name
         if len(set(mapping.values())) != len(mapping):
             raise ValueError("the mapping must be injective")
         delta = self._delta()

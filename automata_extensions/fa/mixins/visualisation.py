@@ -296,4 +296,3 @@ def _latex_label(text: str) -> str:
     if head and head != text and head.isalpha():
         return f"{head}_{{{text[len(head):]}}}"
     return text
-

@@ -32,7 +32,7 @@ Two families of constructors exist:
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import FrozenSet, Iterable, Tuple
+from typing import Any, FrozenSet, Iterable, Tuple
 
 # precedence levels used when printing
 _UNION, _CONCAT, _STAR, _ATOM = 0, 1, 2, 3
@@ -216,7 +216,7 @@ class Regex:
         """
         return self.derivative_word(word).nullable()
 
-    def positions(self) -> "PositionAnalysis":  # noqa: F821
+    def positions(self) -> Any:
         """
         Glushkov / Aho-Sethi-Ullman position analysis: ``nullable``,
         ``firstpos``, ``lastpos`` and ``followpos`` (see

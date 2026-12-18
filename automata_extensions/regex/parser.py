@@ -134,7 +134,9 @@ def parse_regex(text: str) -> Regex:
     Examples
     --------
     >>> parse_regex('a(b|c)*')
-    Concat(items=(Symbol(symbol='a'), Star(inner=Union(items=(Symbol(symbol='b'), Symbol(symbol='c'))))))
+    ... # doctest: +NORMALIZE_WHITESPACE
+    Concat(items=(Symbol(symbol='a'),
+                  Star(inner=Union(items=(Symbol(symbol='b'), Symbol(symbol='c'))))))
     >>> str(parse_regex('a+'))
     'aa*'
     """
