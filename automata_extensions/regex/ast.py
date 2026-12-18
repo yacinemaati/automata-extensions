@@ -546,3 +546,29 @@ def star(r: Regex) -> Regex:
 def symbol(a: str) -> Regex:
     """Smart constructor of a one-letter expression."""
     return Symbol(a)
+
+
+def reverse(r: Regex) -> Regex:
+    """
+    Mirror expression: ``L(reverse(r)) = {w̃ | w ∈ L(r)}``.
+
+    Complexity
+    ----------
+    O(|r|).
+
+    Examples
+    --------
+    >>> from automata_extensions.regex import parse_regex
+    >>> str(reverse(parse_regex('ab(c|de)*')))
+    '(c|ed)*ba'
+    """
+    if isinstance(r, Concat):
+        return concat(*(reverse(x) for x in reversed(r.items)))
+    if isinstance(r, Union):
+        return union(*(reverse(x) for x in r.items))
+    if isinstance(r, Star):
+        return star(reverse(r.inner))
+    return r
+
+
+Regex.reverse = reverse  # type: ignore[attr-defined]
