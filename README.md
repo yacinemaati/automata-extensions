@@ -392,7 +392,10 @@ python -m pytest -q tests   # tests unitaires seuls
 * **Documentation PDF exhaustive** : [`docs/documentation_automata_extensions.pdf`](docs/documentation_automata_extensions.pdf)
   — chaque classe et chaque fonction, avec un exemple minimal à copier-coller et sa sortie réelle.
 * **Notebooks de démonstration** : dossier [`notebooks/`](notebooks/).
-* **Images** du README : régénérées par `python examples/generate_images.py`.
+* **Compte rendu du projet** : [`docs/COMPTE_RENDU.md`](docs/COMPTE_RENDU.md) (réalisations, choix,
+  difficultés, vérification, limites).
+* **Images** du README : régénérées par `python examples/generate_images.py` ; notebooks par
+  `python examples/make_notebooks.py` ; PDF par `python docs/build_documentation.py`.
 * **Vidéo de présentation** : `video/MAATI_Yacine.mp4` (copie de la vidéo publiée sur YouTube).
 
 ## Corrections apportées à automata-lib
