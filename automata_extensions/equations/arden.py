@@ -93,7 +93,10 @@ class Equation:
                 text = f"({text})"
             terms.append(f"{text}·{_name(var)}")
         if not isinstance(self.constant, EmptySet) or not terms:
-            terms.append(self.constant.pretty())
+            text = self.constant.pretty()
+            if terms and self.constant._prec(True) < 1:
+                text = f"({text})"
+            terms.append(text)
         return f"{_name(self.variable)} = " + " + ".join(terms)
 
 
