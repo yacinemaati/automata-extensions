@@ -167,8 +167,8 @@ algorithme fonctionne donc sur toutes les sortes d'automates.
 | Graphviz (logiciel) | facultatif, nécessaire uniquement pour SVG/PNG/PDF |
 
 ```bash
-git clone https://github.com/<votre-compte>/automata_extensions.git
-cd automata_extensions
+git clone https://github.com/yacinemaati/automata-extensions.git
+cd automata-extensions
 python -m venv .venv
 # Windows : .venv\Scripts\activate      Linux/macOS : source .venv/bin/activate
 pip install -r requirements.txt
