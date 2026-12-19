@@ -137,5 +137,6 @@ class AnimationMixin:
         from IPython.display import HTML
 
         page = html.escape(self.animate(word), quote=True)
-        return HTML(f'<iframe srcdoc="{page}" width="100%" height="520" '
-                    'style="border:1px solid #ddd"></iframe>')
+        # wrapped in a <div>: IPython warns about HTML that starts with <iframe>
+        return HTML(f'<div><iframe srcdoc="{page}" width="100%" height="520" '
+                    'style="border:1px solid #ddd"></iframe></div>')
